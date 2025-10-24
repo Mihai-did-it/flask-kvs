@@ -1,31 +1,49 @@
-CSE138 Assignment 2: Distributed Key-Value Store
-------------------------------------------------------------
+# Flask Key-Value Store
 
-This repository contains our solution for CSE138 Fall 2024 Assignment 2
+A small, stateless HTTP key–value store built with Flask.  
+It supports creating, reading, updating, and deleting keys via RESTful endpoints.  
+The app can also run as a forwarding node, automatically proxying all requests to a designated primary instance.
 
-We implemented a distributed key-value store with both single-site and forwarding functionality according to the directions.
+## Overview
+This project was made to learn how distributed systems communicate over HTTP.  
+Each instance of the server exposes a `/kvs/<key>` interface for CRUD operations and supports a forwarding mechanism using the `FORWARDING_ADDRESS` environment variable.
 
-------------------------------------------------------------
+When `FORWARDING_ADDRESS` is set, all incoming requests are transparently forwarded to the primary server, keeping the behavior consistent across replicas.
 
-Team Contributions
+## Endpoints
 
-All team members collaborated equally 
+### `PUT /kvs/<key>`
+- **Body:** `{ "value": <string> }`
+- **Responses:**
+  - `201 Created` – Key added  
+    `{ "result": "created" }`
+  - `200 OK` – Key replaced  
+    `{ "result": "replaced" }`
+  - `400 Bad Request` – Missing value or key too long  
+    `{ "error": "PUT request does not specify a value" }`
 
-------------------------------------------------------------
+### `GET /kvs/<key>`
+- **Responses:**
+  - `200 OK` – Key found  
+    `{ "result": "found", "value": <string> }`
+  - `404 Not Found` – Key missing  
+    `{ "error": "Key does not exist" }`
 
-Citations
+### `DELETE /kvs/<key>`
+- **Responses:**
+  - `200 OK` – Key deleted  
+    `{ "result": "deleted" }`
+  - `404 Not Found` – Key missing  
+    `{ "error": "Key does not exist" }`
 
+### `GET|PUT|DELETE /kvs`
+- **Always:**  
+  `400 Bad Request` – `{ "error": "Key cannot be empty" }`
 
-We referred to several online resources during development; mainly for setting up Docker and handling HTTP requests in Flask.
+---
 
+## Forwarding Behavior
+Set the environment variable `FORWARDING_ADDRESS` to make the instance act as a forwarding node.
 
-- Flask Documentation: https://flask.palletsprojects.com/ 
-- Docker Documentation: https://docs.docker.com/ 
-- Requests Documentation: https://docs.python-requests.org/ 
-- JSON Specification: https://www.json.org/ 
-- Stack Overflow - Consulted for various Python, Docker, and Flask troubleshooting issues. 
-- Chat Gpt - Debugging / questions
-- UCSC CSE138 course materials 
-
-------------------------------------------------------------
-
+```bash
+export FORWARDING_ADDRESS=127.0.0.1:8090
